@@ -25,6 +25,8 @@ def handle_Data():
                     parts = data.split(',')
                     if len(parts) == 4:
                         p_id, x,y,r = map(int,parts)
+                        players[conn] = {'id':id, "x":x, "y":y, 'r':r}
+                        player_data[conn] = players[conn]
             except:continue
         eliminated = []
 
@@ -40,4 +42,37 @@ def handle_Data():
                     p1['r'] += int(p2['r']*0.5)
                     players[conn1] = p1
                     eliminated.append(conn2)
-                    
+            
+        for conn in list(players.keys()):
+            if conn in eliminated:
+                try:
+                    conn.send("LOSE".encode())
+                except:
+                    pass
+                to_remove.append(conn)
+                continue
+
+            try:
+                packet = '|'.join([f"{p['id']},{p['x']},{p['y']}, {p['r']}"
+                                for c, p in players.items() if c != conn and
+                                c not in eliminated]) + '|'
+                conn.send(packet.encode())
+            except:
+                to_remove.append(conn)
+        
+        for conn in to_remove:
+            players.pop(conn,None)
+            conn_ids.pop(conn, None)
+
+Thread(target=handle_Data, daemon=True).start()
+print("Server running...")
+while True:
+    try:
+        conn, addr = sock.accept()
+        conn.setblocking(False)
+        id_counter += 1
+        players[conn] = {'id':id_counter, "x":0, 'y':0, 'r':20}
+        conn_ids[conn] = id_counter
+    except:
+        pass
+

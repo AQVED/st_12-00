@@ -112,7 +112,17 @@ while running:
 
     for f in to_remove: foods.remove(f)
 
+    if lose:
+        main_font = font.SysFont("Arial", 50)
+        t = main_font.render("You lose!", 1, (244,0,0))
 
+    
     display.update()
     clk.tick(FPS)
+
+    try:
+        msg = f"{my_id}, {my_Player.x}, {my_Player.y}, {my_Player.r}"
+        sock.send(msg.encode())
+    except:
+        pass
     
